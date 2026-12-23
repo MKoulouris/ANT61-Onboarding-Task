@@ -1,7 +1,9 @@
-String expression = "-sqrt(2+4.25*8)";
+String expression = "2^";
 String response;
 
 unsigned long startTime;
+bool responseReceived = false;
+bool responseTimedOut = false;
 
 void setup()
 {
@@ -14,22 +16,35 @@ void loop()
     Serial.println(expression);
 
     startTime = millis();
+    response = "";
+    responseReceived = false;
+    responseTimedOut = false;
 
-    // Wait up to 2 seconds for a response
-    while (Serial.available() == 0 && millis() - startTime < 2000)
+    // Wait up to 2 seconds for a complete response (newline)
+    while (millis() - startTime < 2000)
     {
+        if (Serial.available() > 0)
+        {
+            char c = Serial.read();
+            if (c == '\n')
+            {
+                response.trim();
+                responseReceived = true;
+                break;
+            }
+            if (response.length() < 63)
+            {
+                response += c;
+            }
+        }
     }
 
-    if (Serial.available() > 0)
+    if (!responseReceived)
     {
-        response = Serial.readStringUntil('\n');
-        response.trim();
-      	Serial.println("Result: "+response);
-    }
-    else
-    {
-        Serial.println("Error! No response received");
+        responseTimedOut = true;
+        response = "";
     }
 
+    // No Serial.println here: it would send debug text to Arduino B.
     delay(2000);
 }

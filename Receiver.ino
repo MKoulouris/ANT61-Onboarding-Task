@@ -2,8 +2,7 @@ int pos;
 String expression;
 float result;
 bool hasError = false;
-const String allowedChars = "0123456789.+-*/()sqrt";
-bool start = false;
+const String allowedChars = "0123456789.+-*/^()sqrt";
 void setup()
 {
     Serial.begin(9600);
@@ -23,7 +22,7 @@ void loop()
         pos = 0;
 
         result = parseExpression();
-        if (pos != expression.length())
+        if (pos != expression.length() || !isfinite(result))
         {
             hasError = true;
         }
@@ -36,14 +35,18 @@ void loop()
         {
             Serial.println(result);
         }
-        start = false;
-        delay(1000);
     }
 }
 
 float ParseFactor()
 {
     bool isSQRT = false;
+
+    if (pos >= expression.length())
+    {
+        hasError = true;
+        return 0;
+    }
 
     if (expression[pos] == '-')
     {
@@ -57,7 +60,7 @@ float ParseFactor()
         if (test == "sqrt")
         {
             pos += 4;
-            if (expression[pos] != '(')
+            if (pos >= expression.length() || expression[pos] != '(')
             {
                 hasError = true;
                 return 0;
@@ -119,6 +122,11 @@ float ParseFactor()
     {
         float decimalPlace = 0.1;
         pos++;
+        if (pos >= expression.length() || !isDigit(expression[pos]))
+        {
+            hasError = true;
+            return 0;
+        }
 
         while (pos < expression.length() && isDigit(expression[pos]))
         {
@@ -128,12 +136,42 @@ float ParseFactor()
         }
     }
 
+    if (!isfinite(number))
+    {
+        hasError = true;
+        return 0;
+    }
     return number;
+}
+
+// Power has higher precedence than multiplication and division.
+// A chain such as 2^3^2 is evaluated as 2^(3^2).
+float ParsePower()
+{
+    float result = ParseFactor();
+    if (pos < expression.length() && expression[pos] == '^')
+    {
+        pos++;
+        float exponent = ParsePower();
+        if (hasError || (result == 0 && exponent <= 0) ||
+            (result < 0 && floor(exponent) != exponent))
+        {
+            hasError = true;
+            return 0;
+        }
+        result = pow(result, exponent);
+        if (!isfinite(result))
+        {
+            hasError = true;
+            return 0;
+        }
+    }
+    return result;
 }
 
 float ParseTerm()
 {
-    float result = ParseFactor();
+    float result = ParsePower();
     while (pos < expression.length())
     {
         char op = expression[pos];
@@ -142,7 +180,7 @@ float ParseTerm()
             break;
         }
         pos++;
-        float nextNumber = ParseFactor();
+        float nextNumber = ParsePower();
 
         if (op == '*')
         {
