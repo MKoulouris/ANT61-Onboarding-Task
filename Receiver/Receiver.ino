@@ -12,12 +12,17 @@ void loop() {
   if (Serial.available() > 0) {
     expression = Serial.readStringUntil('\n');
     expression.trim();
-    if (!validateCharacters()) {
-      hasError = true;
-    }
     pos = 0;
 
-    result = parseExpression();
+    if (!validateCharacters()) {
+      hasError = true;
+    } else {
+      result = parseExpression();
+
+      if (pos != expression.length() || !isfinite(result)) {
+        hasError = true;
+      }
+    }
     if (pos != expression.length() || !isfinite(result)) {
       hasError = true;
     }
@@ -25,7 +30,11 @@ void loop() {
     if (hasError) {
       Serial.println("ERROR! Invalid expression.");
     } else {
-      Serial.println(result);
+      if (abs(result - round(result)) < 0.001f) {
+        Serial.println(result, 0);
+      } else {
+        Serial.println(result, 6);
+      }
     }
   }
 }
@@ -126,7 +135,13 @@ float ParsePower() {
       hasError = true;
       return 0;
     }
-    result = pow(result, exponent);
+    float powerResult = pow(result, exponent);
+
+    if (result == floor(result) && exponent == floor(exponent) && abs(powerResult - round(powerResult)) < 0.001f) {
+      powerResult = round(powerResult);
+    }
+
+    result = powerResult;
     if (!isfinite(result)) {
       hasError = true;
       return 0;

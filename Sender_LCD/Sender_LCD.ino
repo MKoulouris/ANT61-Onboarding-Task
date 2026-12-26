@@ -4,7 +4,7 @@
 // LCD connections: RS, E, D4, D5, D6, D7
 LiquidCrystal lcd(2, 3, 4, 5, 6, 7);
 
-String expression = "sqrt(2^2)";
+String expression = "-sqrt(2+4.25*8)";
 String response;
 
 unsigned long startTime;
