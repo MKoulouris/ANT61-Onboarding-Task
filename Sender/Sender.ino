@@ -1,3 +1,4 @@
+// Arduino A: sends a fixed expression and waits for Arduino B to respond.
 String expression = "2^";
 String response;
 
@@ -5,16 +6,19 @@ unsigned long startTime;
 bool responseReceived = false;
 bool responseTimedOut = false;
 
+// Set up the UART connection.
 void setup()
 {
     Serial.begin(9600);
 }
 
+// Send the expression, wait for a complete response, and detect timeouts.
 void loop()
 {
     // Send expression to Arduino B
     Serial.println(expression);
 
+    // Reset the response state and start the two-second timeout.
     startTime = millis();
     response = "";
     responseReceived = false;
@@ -39,6 +43,7 @@ void loop()
         }
     }
 
+    // Mark a timeout if no newline-terminated response arrived.
     if (!responseReceived)
     {
         responseTimedOut = true;

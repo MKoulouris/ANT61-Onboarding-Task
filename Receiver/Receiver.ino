@@ -1,12 +1,16 @@
+// Arduino B: receives expressions over UART, evaluates them, and returns a result or error.
+// Parser state and accepted input characters.
 int pos;
 String expression;
 float result;
 bool hasError = false;
-const String allowedChars = "0123456789.+-*/^()sqrt";
+const String allowedChars = "0123456789.+-*/^()sqrt";  //accepted characters alphabet
+// Initialize UART communication with Arduino A.
 void setup() {
   Serial.begin(9600);
 }
 
+// Read one newline-terminated expression, validate it, and send the response.
 void loop() {
   hasError = false;
   if (Serial.available() > 0) {
@@ -14,22 +18,22 @@ void loop() {
     expression.trim();
     pos = 0;
 
+    // Reject unsupported characters before evaluating the expression.
     if (!validateCharacters()) {
       hasError = true;
     } else {
       result = parseExpression();
-
+      //Check whetehr the expression is valuid and has been properly evaluated
       if (pos != expression.length() || !isfinite(result)) {
         hasError = true;
       }
     }
-    if (pos != expression.length() || !isfinite(result)) {
-      hasError = true;
-    }
 
+    // Return an error, or format numerical results with up to six decimal places.
     if (hasError) {
-      Serial.println("ERROR! Invalid expression.");
+      Serial.println("Error expression");
     } else {
+      //Significant figures check
       if (abs(result - round(result)) < 0.001f) {
         Serial.println(result, 0);
       } else {
@@ -39,6 +43,7 @@ void loop() {
   }
 }
 
+// Parse individual numbers, unary minus, parentheses, and square roots.
 float ParseFactor() {
   bool isSQRT = false;
 
@@ -90,6 +95,7 @@ float ParseFactor() {
     return result;
   }
 
+  // Read the integer and optional fractional digits of a number.
   float number = 0;
 
   if (pos >= expression.length() || (!isDigit(expression[pos]) && expression[pos] != '.')) {
@@ -135,6 +141,7 @@ float ParsePower() {
       hasError = true;
       return 0;
     }
+    // Evaluate exponentiation and correct small rounding errors near integers.
     float powerResult = pow(result, exponent);
 
     if (result == floor(result) && exponent == floor(exponent) && abs(powerResult - round(powerResult)) < 0.001f) {
@@ -150,6 +157,7 @@ float ParsePower() {
   return result;
 }
 
+// Evaluate multiplication and division after higher-precedence powers.
 float ParseTerm() {
   float result = ParsePower();
   while (pos < expression.length()) {
@@ -173,6 +181,7 @@ float ParseTerm() {
   return result;
 }
 
+// Evaluate addition and subtraction at the lowest precedence level.
 float parseExpression() {
   float result = ParseTerm();
   while (pos < expression.length()) {
@@ -191,6 +200,7 @@ float parseExpression() {
   return result;
 }
 
+// Check that every character belongs to the supported expression alphabet.
 bool validateCharacters() {
   for (int i = 0; i < expression.length(); i++) {
     if (allowedChars.indexOf(expression[i]) == -1) {

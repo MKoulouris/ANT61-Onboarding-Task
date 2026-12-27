@@ -1,9 +1,11 @@
 
+// Arduino A: sends a fixed expression and displays the returned result on an LCD.
 #include <LiquidCrystal.h>
 
 // LCD connections: RS, E, D4, D5, D6, D7
 LiquidCrystal lcd(2, 3, 4, 5, 6, 7);
 
+// Expression to send and variables used to track the response.
 String expression = "-sqrt(2+4.25*8)";
 String response;
 
@@ -11,6 +13,7 @@ unsigned long startTime;
 bool responseReceived = false;
 bool responseTimedOut = false;
 
+// Initialize UART and the 16x2 LCD.
 void setup()
 {
     Serial.begin(9600);
@@ -29,6 +32,7 @@ void loop()
     // Send expression to Arduino B
     Serial.println(expression);
 
+    // Clear the previous response and start the two-second timeout.
     startTime = millis();
     response = "";
     responseReceived = false;
@@ -53,6 +57,7 @@ void loop()
         }
     }
 
+    // Show a timeout if Arduino B did not send a complete response.
     if (!responseReceived)
     {
         responseTimedOut = true;
