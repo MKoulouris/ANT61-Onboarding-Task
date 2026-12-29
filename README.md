@@ -83,19 +83,19 @@ The UART connections are **crossed**: TX connects to RX, not TX to TX. Both boar
 
 The sketch initializes the display with `LiquidCrystal lcd(2, 3, 4, 5, 6, 7);` and operates in 4-bit mode.
 
-| LCD pin | Connect to |
-| 1 — VSS | GND |
-| 2 — VDD | 5 V |
-| 3 — VO (contrast) | Contrast voltage (see below) |
-| 4 — RS | Arduino A D2 |
-| 5 — RW | GND |
-| 6 — E | Arduino A D3 |
-| 11 — D4 | Arduino A D4 |
-| 12 — D5 | Arduino A D5 |
-| 13 — D6 | Arduino A D6 |
-| 14 — D7 | Arduino A D7 |
+| LCD pin              | Connect to                                                                         |
+| 1 — VSS              | GND                                                                                |
+| 2 — VDD              | 5 V                                                                                |
+| 3 — VO (contrast)    | Contrast voltage (see below)                                                       |
+| 4 — RS               | Arduino A D2                                                                       |
+| 5 — RW               | GND                                                                                |
+| 6 — E                | Arduino A D3                                                                       |
+| 11 — D4              | Arduino A D4                                                                       |
+| 12 — D5              | Arduino A D5                                                                       |
+| 13 — D6              | Arduino A D6                                                                       |
+| 14 — D7              | Arduino A D7                                                                       |
 | 15 — A (backlight +) | 5 V through an appropriate current-limiting resistor if required by the LCD module |
-| 16 — K (backlight −) | GND |
+| 16 — K (backlight −) | GND                                                                                |
 
 LCD pins 7–10 (D0–D3) are unused in 4-bit mode.
 
@@ -107,14 +107,14 @@ To change the expression, edit the `String expression = "...";` line in the sele
 
 Example expressions:
 
-| Expression | Expected result |
-| `2*4` | `8` |
-| `12+6*3-8/2` | `26` |
-| `-sqrt(2+4.25*8)` | `-6` |
-| `(2+3)*4` | `20` |
-| `2^3^2` | `512` (subject to floating-point rounding) |
-| `10/0` | Error |
-| `2^` | Error |
+| Expression        | Expected result                            |
+| `2*4`             | `8`                                        |
+| `12+6*3-8/2`      | `26`                                       |
+| `-sqrt(2+4.25*8)` | `-6`                                       |
+| `(2+3)*4`         | `20`                                       |
+| `2^3^2`           | `512` (subject to floating-point rounding) |
+| `10/0`            | Error                                      |
+| `2^`              | Error                                      |
 
 The receiver's current error response is **`Error expression`**. The LCD displays at most **16 characters per row**, so longer expressions or responses are truncated visually. If no complete UART response arrives within two seconds, the LCD sender displays **`Timeout!`**.
 
