@@ -110,6 +110,7 @@ To change the expression, edit the `String expression = "...";` line in the sele
 Example expressions:
 
 | Expression        | Expected result                            |
+| -- | -- |
 | `2*4`             | `8`                                        |
 | `12+6*3-8/2`      | `26`                                       |
 | `-sqrt(2+4.25*8)` | `-6`                                       |
