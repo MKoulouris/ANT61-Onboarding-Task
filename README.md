@@ -43,6 +43,7 @@ The LCD sketch uses Arduino's `LiquidCrystal` library.
 Connect the two boards as follows:
 
 | Arduino A (sender) | Arduino B (receiver) |
+| -- | --|
 |     TX (D1)        |       RX (D0)        |
 |     RX (D0)        |       TX (D1)        |
 |      GND           |        GND           |
