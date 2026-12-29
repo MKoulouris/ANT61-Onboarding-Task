@@ -85,6 +85,7 @@ The UART connections are **crossed**: TX connects to RX, not TX to TX. Both boar
 The sketch initializes the display with `LiquidCrystal lcd(2, 3, 4, 5, 6, 7);` and operates in 4-bit mode.
 
 | LCD pin              | Connect to                                                                         |
+| -- | -- |
 | 1 — VSS              | GND                                                                                |
 | 2 — VDD              | 5 V                                                                                |
 | 3 — VO (contrast)    | Contrast voltage (see below)                                                       |
