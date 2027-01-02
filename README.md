@@ -1,5 +1,7 @@
 # ANT 61 — Embedded Systems Onboarding Task
 
+Video Demonstration: https://youtu.be/OQgib7h3Hmo
+
 ## Overview
 
 This project uses two Arduino microcontrollers to communicate over UART and evaluate mathematical expressions.
